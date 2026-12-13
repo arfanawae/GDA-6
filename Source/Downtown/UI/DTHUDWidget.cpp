@@ -171,8 +171,8 @@ int32 UDTHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const FVector2D SubSize = Measure->Measure(BannerSubtitle, SubFont);
 
 	const FVector2D Screen = AllottedGeometry.GetLocalSize();
-	const double Padding = 24.0;
-	const FVector2D BoxSize(FMath::Max(TitleSize.X, SubSize.X) + Padding * 2.0, TitleSize.Y + SubSize.Y + Padding * 1.5);
+	const double BannerPad = 24.0;
+	const FVector2D BoxSize(FMath::Max(TitleSize.X, SubSize.X) + BannerPad * 2.0, TitleSize.Y + SubSize.Y + BannerPad * 1.5);
 	const FVector2D BoxPos((Screen.X - BoxSize.X) * 0.5, Screen.Y * 0.12);
 
 	FLinearColor Back = BannerBackColor;
@@ -183,13 +183,13 @@ int32 UDTHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 
 	FLinearColor TitleColor = BannerTextColor;
 	TitleColor.A *= Alpha;
-	const FVector2D TitlePos(BoxPos.X + (BoxSize.X - TitleSize.X) * 0.5, BoxPos.Y + Padding * 0.5);
+	const FVector2D TitlePos(BoxPos.X + (BoxSize.X - TitleSize.X) * 0.5, BoxPos.Y + BannerPad * 0.5);
 	FSlateDrawElement::MakeText(OutDrawElements, MaxLayer + 2,
 		AllottedGeometry.ToPaintGeometry(FVector2f(TitleSize), FSlateLayoutTransform(FVector2f(TitlePos))),
 		BannerTitle, TitleFont, ESlateDrawEffect::None, TitleColor);
 
 	const FLinearColor SubColor(1.f, 1.f, 1.f, 0.9f * Alpha);
-	const FVector2D SubPos(BoxPos.X + (BoxSize.X - SubSize.X) * 0.5, TitlePos.Y + TitleSize.Y + Padding * 0.25);
+	const FVector2D SubPos(BoxPos.X + (BoxSize.X - SubSize.X) * 0.5, TitlePos.Y + TitleSize.Y + BannerPad * 0.25);
 	FSlateDrawElement::MakeText(OutDrawElements, MaxLayer + 2,
 		AllottedGeometry.ToPaintGeometry(FVector2f(SubSize), FSlateLayoutTransform(FVector2f(SubPos))),
 		BannerSubtitle, SubFont, ESlateDrawEffect::None, SubColor);
