@@ -159,7 +159,7 @@ int32 UDTHUDWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const float Alpha = static_cast<float>(FMath::Min(FMath::Clamp(Age / 0.3, 0.0, 1.0), FMath::Clamp((BannerSeconds - Age) / 0.8, 0.0, 1.0)));
 
 	FSlateFontInfo TitleFont = BannerFont;
-	if (TitleFont.Size <= 0)
+	if (!TitleFont.HasValidFont())
 	{
 		TitleFont = FCoreStyle::GetDefaultFontStyle("Bold", 36);
 	}

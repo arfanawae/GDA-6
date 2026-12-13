@@ -13,7 +13,7 @@ void UDTWorldMapWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 	SetVisibility(ESlateVisibility::Visible); // receive mouse input
-	if (LabelFont.Size <= 0)
+	if (!LabelFont.HasValidFont())
 	{
 		LabelFont = FCoreStyle::GetDefaultFontStyle("Regular", 10);
 	}
