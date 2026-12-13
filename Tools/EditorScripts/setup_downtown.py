@@ -316,26 +316,33 @@ def import_provinces():
     if row_struct is None:
         error("struct DTProvinceRow not found - build the Downtown module first")
         return None
-    settings = unreal.CSVImportSettings()
-    settings.set_editor_property("import_row_struct", row_struct.static_struct())
-    settings.set_editor_property("import_type", unreal.CSVImportType.ECSV_DATA_TABLE)
-    factory = unreal.CSVImportFactory()
-    factory.set_editor_property("automated_import_settings", settings)
+    struct = row_struct.static_struct()
 
-    task = unreal.AssetImportTask()
-    task.set_editor_property("filename", json_file)
-    task.set_editor_property("destination_path", folder)
-    task.set_editor_property("destination_name", "DT_Provinces")
-    task.set_editor_property("automated", True)
-    task.set_editor_property("replace_existing", True)
-    task.set_editor_property("save", True)
-    task.set_editor_property("factory", factory)
+    # The CSV importer rejects .json in UE 5.5 ("Unknown extension 'json'"), so create the DataTable
+    # directly and fill it with DataTableFunctionLibrary.fill_data_table_from_json_file.
     existed = EAL.does_asset_exist(path)
-    ASSET_TOOLS.import_asset_tasks([task])
+    if existed and FORCE:
+        EAL.delete_asset(path)
+        existed = False
+    if not existed:
+        factory = make_factory("DataTableFactory", struct=struct)
+        created_table, _ = create_asset("DT_Provinces", folder, unreal.DataTable, factory)
+        if created_table is None:
+            return None
+    table_asset = EAL.load_asset(path)
+    try:
+        ok = unreal.DataTableFunctionLibrary.fill_data_table_from_json_file(table_asset, json_file, struct)
+    except Exception as exc:
+        error(f"DT_Provinces: filling from JSON failed ({exc})")
+        return None
+    if not ok:
+        error(f"DT_Provinces: Unreal could not read {json_file} - see the LogDataTable lines above")
+        return None
+    EAL.save_asset(path, only_if_is_dirty=False)
 
     table = EAL.load_asset(path)
     if table is None:
-        error("DT_Provinces import failed - check the Output Log above for the importer message")
+        error("DT_Provinces could not be loaded after filling it")
         return None
     try:
         rows = unreal.DataTableFunctionLibrary.get_data_table_row_names(table)
@@ -344,7 +351,8 @@ def import_provinces():
             warn(f"DT_Provinces has {len(rows)} rows (expected 77)")
     except Exception:
         pass
-    (_report["updated"] if existed else _report["created"]).append(path)
+    if existed:
+        _report["updated"].append(path)
     return table
 
 
