@@ -8,6 +8,18 @@ Do them in order. Every step can be tested on its own in a `L_Test_*` map.
 2. Build `DowntownEditor` (Development Editor), open the project.
 3. *Edit → Project Settings → Maps & Modes*: set the default GameMode to `BP_GameMode` once it exists.
 
+## 0b. Quick setup script (does sections 1, 2, 7, 8 and 11 for you)
+After the first successful build, in the editor: **Tools > Execute Python Script...** and pick
+`Tools/EditorScripts/setup_downtown.py`. It creates (and on re-runs only updates):
+- all `IA_*` actions and `IMC_OnFoot` / `IMC_Vehicle` / `IMC_Global` with keyboard, mouse and gamepad keys
+- `DT_Provinces` (re-imported from the JSON every run), `DA_WantedConfig`, `DA_Crime_*`
+- `WBP_HUD`, `BP_HUD`, `WBP_WorldMap`, `BP_PlayerCharacter`, `BP_PlayerController`, `BP_GameMode`, all wired together
+  (`Config/DefaultEngine.ini` already makes `BP_GameMode` the project default)
+
+Read the `[DowntownSetup]` summary in the Output Log. Expected warnings on a fresh project: no Thai font yet
+(import one into `_Downtown/UI/Shared/Fonts`, re-run) and no mannequin (add the Third Person content pack, re-run).
+Still manual: weapons, vehicles, pedestrians, police (they need meshes), the HUD widget layout and `ABP_Player`.
+
 ## 1. Input (Content/_Downtown/Input)
 | Asset | Value type | Suggested keys |
 |---|---|---|
