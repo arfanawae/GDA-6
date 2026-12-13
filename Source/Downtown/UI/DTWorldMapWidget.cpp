@@ -102,6 +102,13 @@ int32 UDTWorldMapWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Al
 	const FDTProvinceGeometry& Geo = Provinces->GetGeometry();
 	const FName Current = Provinces->GetCurrentProvince();
 
+	// Backdrop tint over the whole widget.
+	if (BackdropColor.A > 0.f)
+	{
+		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, PaintGeometry, FCoreStyle::Get().GetBrush("GenericWhiteBox"),
+			ESlateDrawEffect::None, BackdropColor);
+	}
+
 	// Background texture, if any.
 	if (BackgroundWorldBounds.bIsValid && BackgroundBrush.GetResourceObject())
 	{

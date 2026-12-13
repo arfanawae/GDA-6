@@ -53,6 +53,9 @@ public:
 	/** Names appear once the map is zoomed in at least this much (1 = whole country). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World Map|Labels") float NamesFromZoom = 2.f;
 
+	/** Full-screen tint behind the map so the outlines stay readable over the game view (alpha 0 = off). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World Map|Background") FLinearColor BackdropColor = FLinearColor(0.01f, 0.02f, 0.04f, 0.85f);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World Map|Background") FSlateBrush BackgroundBrush;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World Map|Background") FBox2D BackgroundWorldBounds = FBox2D(ForceInit);
 
