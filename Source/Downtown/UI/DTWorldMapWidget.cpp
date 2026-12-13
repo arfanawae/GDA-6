@@ -125,7 +125,8 @@ int32 UDTWorldMapWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Al
 			}
 			if (Line.Num() > 1)
 			{
-				Line.Add(Line[0]);
+				const FVector2f First = Line[0]; // copy first: Add() may reallocate and Line[0] would dangle (asserts)
+				Line.Add(First);
 				FSlateDrawElement::MakeLines(OutDrawElements, Layer, PaintGeometry, Line, ESlateDrawEffect::None, Color, true, Thickness);
 			}
 		}
