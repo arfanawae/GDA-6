@@ -90,6 +90,7 @@ python geo_projection.py
 | `geo_config.json` | projection origin + scales. **Keep in sync with `[/Script/Downtown.DTGeoSettings]` in `Config/DefaultGame.ini`.** |
 | `geo_projection.py` | lat/lon ↔ UE cm (spherical Transverse Mercator), mirrored by `UDTGeoLibrary` in C++ |
 | `thai_provinces.csv` | 77 provinces: ISO 3166-2 code, Thai/English name, region (6-region system) |
+| `fetch_capitals.py` | 77 provincial capitals from OSM (`capital=4`) -> `thai_province_capitals.csv` (ReferencePoint = town centre) |
 | `build_provinces.py` | → `Content/_Downtown/Data/Provinces/DT_Provinces.json`, `provinces_summary.csv`, `map_bounds.json` |
 | `build_roads.py` | → `Content/_Downtown/Data/Roads/Roads_<name>.json` (roads + crossings). Also accepts GeoJSON or Overpass JSON |
 | `preview_area.py` | renders provinces + roads + crossings to a PNG |

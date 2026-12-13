@@ -33,6 +33,16 @@ def load_meta() -> dict[str, dict]:
         return {row["code"]: row for row in csv.DictReader(f)}
 
 
+def load_capitals() -> dict[str, dict]:
+    """thai_province_capitals.csv (from fetch_capitals.py): code -> {lat, lon, capital_th, capital_en}."""
+    path = HERE / "thai_province_capitals.csv"
+    if not path.is_file():
+        print("note: thai_province_capitals.csv not found - ReferencePoint = centroid (run fetch_capitals.py)")
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {row["code"]: row for row in csv.DictReader(f)}
+
+
 def find_code(props: dict) -> str | None:
     """Accepts geoBoundaries (shapeISO 'TH-10') and OCHA/HDX (ADM1_PCODE 'TH10')."""
     for key in ("code", "shapeISO", "ISO", "iso_3166_2", "ADM1_PCODE", "ADM1_PCODE_"):
@@ -113,6 +123,7 @@ def main() -> None:
 
     cfg = GeoConfig.load()
     meta = load_meta()
+    capitals = load_capitals()
     data = json.loads(args.boundaries.read_text(encoding="utf-8"))
 
     projected: dict[str, object] = {}
@@ -148,6 +159,15 @@ def main() -> None:
 
         mainland = max(kept, key=lambda p: p.area)
         ref = mainland.centroid if mainland.contains(mainland.centroid) else mainland.representative_point()
+        ref_source = "centroid"
+        cap = capitals.get(code)
+        if cap:
+            from shapely.geometry import Point
+            cap_pt = Point(*latlon_to_ue(float(cap["lat"]), float(cap["lon"]), cfg))
+            if geom.buffer(5000.0).contains(cap_pt):  # 50 m game tolerance for coastal capitals
+                ref, ref_source = cap_pt, "capital"
+            else:
+                print(f"note: {code} capital {cap['capital_en']} lies outside the outline - using the centroid")
 
         ref_lat, ref_lon = ue_to_latlon(ref.x, ref.y, cfg)
 
@@ -165,7 +185,7 @@ def main() -> None:
         })
         b = bounds_dict(geom)
         summary.append([code, info["name_th"], info["name_en"], info["region"], round(real_km2(geom.area, cfg), 1),
-                        round(ref_lat, 5), round(ref_lon, 5), b["SizeXKm"], b["SizeYKm"],
+                        ref_source, round(ref_lat, 5), round(ref_lon, 5), b["SizeXKm"], b["SizeYKm"],
                         sum(len(p.exterior.coords) for p in kept), " ".join(neighbors[code])])
         simplified_all.append((info, unary_union(kept)))
 
@@ -175,7 +195,7 @@ def main() -> None:
 
     with open(args.out_dir / "provinces_summary.csv", "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["code", "name_th", "name_en", "region", "real_area_km2", "ref_lat", "ref_lon",
+        writer.writerow(["code", "name_th", "name_en", "region", "real_area_km2", "ref_source", "ref_lat", "ref_lon",
                          "game_size_north_km", "game_size_east_km", "vertices", "neighbors"])
         writer.writerows(summary)
 

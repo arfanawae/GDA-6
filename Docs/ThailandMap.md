@@ -88,6 +88,7 @@ HDX roads (GeoParquet) ─► build_roads.py ─► Roads_TestArea.json ─► A
 
 ### สิ่งที่สคริปต์ทำให้
 - **build_provinces.py:** จับคู่รหัส ISO 3166-2 (`TH-10` … `TH-96`) กับตาราง `thai_provinces.csv` (ชื่อไทย, อังกฤษ, ภาคตามระบบ 6 ภาค) → แปลงพิกัด → ลดจำนวนจุด (Simplify 10 ม. ในเกม) → ตัดเกาะที่เล็กกว่า 5 กม.² ทิ้ง → คำนวณจุดอ้างอิง (centroid ที่รับประกันว่าอยู่ในจังหวัด) และรายชื่อจังหวัดที่ติดกัน
+- **fetch_capitals.py:** ดึงตำแหน่งตัวเมืองของทั้ง 77 จังหวัดจาก OSM (`capital=4`) มาเก็บใน `thai_province_capitals.csv` แล้ว `build_provinces.py` ใช้เป็น ReferencePoint แทนจุดกึ่งกลางพื้นที่ (ซึ่งบางจังหวัดตกกลางป่า) ทั้ง 77 จุดอยู่ในเขตจังหวัดของตัวเองครบ
 - **build_roads.py:** กรองเฉพาะ motorway/trunk/primary (+ ทางเชื่อม) → ตัดให้อยู่ในพื้นที่ทดสอบ → รวมชิ้นถนนที่ OSM แบ่งไว้ → ทางด่วนยกระดับเก็บค่า `level` ไว้ในพิกัด Z ของแต่ละจุด → หาจุดที่ถนนตัดเส้นเขตจังหวัด
 
 ### ผลที่ตรวจแล้วกับข้อมูลจริง
@@ -108,7 +109,7 @@ USTRUCT() struct FDTProvinceRow : FTableRowBase    // Row Name = "TH-10"
     FText      NameTH;           // "กรุงเทพมหานคร"
     FText      NameEN;           // "Bangkok"
     EDTThaiRegion Region;
-    FVector2D  ReferencePoint;   // พิกัดในเกม (cm) ใช้เป็นจุดเกิด/วาร์ป
+    FVector2D  ReferencePoint;   // พิกัดในเกม (cm) ของตัวเมือง (อำเภอเมือง จาก OSM capital=4) ใช้เป็นจุดเกิด/วาร์ป/เช็กพอยต์
     FVector2D  ReferenceLatLon;  // lat/lon ของจุดเดียวกัน
     float      RealAreaKm2;
     TArray<FName> Neighbors;     // จังหวัดที่ติดกัน → เช็กเฉพาะกลุ่มนี้
@@ -178,7 +179,7 @@ USTRUCT() struct FDTProvinceRow : FTableRowBase    // Row Name = "TH-10"
    - Location: **X = 238,090  Y = −465,862  Z = 0** (มุมของ Landscape อยู่ที่มุมพื้นที่ทดสอบ เผื่อขอบไว้ ~350 ม.)
    - กรุงเทพฯ แทบไม่มีความสูง ใช้พื้นราบได้ (แนะนำ) หรือจะใช้ Heightmap จริงก็ได้: `python build_heightmap.py --area test-area --name TestArea --max-quad-m 2.5 --download` แล้ว import ตามค่าที่สคริปต์พิมพ์ออกมา (2017×2017, Scale 246/246/1.0) แต่ข้อมูล Copernicus เป็น DSM จึงมีความสูงอาคารปนมาด้วย (สูงสุดประมาณ 40 ม. หรือ 4 ม. ในเกม)
 3. World Settings → World Partition → Runtime Settings → Grid "MainGrid": **Cell Size 25,600** (256 ม.), **Loading Range 76,800** (768 ม.) ซึ่งเหมาะกับรถที่วิ่ง 100–140 กม./ชม.
-4. วาง `PlayerStart` ที่จุดอ้างอิงของนนทบุรี: **X = 514,666  Y = −327,855** (Z ให้อยู่เหนือพื้น) แล้วขับไปทางตะวันออกเฉียงใต้เข้ากรุงเทพฯ (X 429,475  Y −203,123) หรือไปทางตะวันออกเฉียงเหนือเข้าปทุมธานี (X 592,339  Y −170,989)
+4. วาง `PlayerStart` ที่ตัวเมืองนนทบุรี: **X = 468,918  Y = −273,270** (Z ให้อยู่เหนือพื้น) แล้วขับลงใต้เข้ากรุงเทพฯ (เขตพระนคร X 418,724  Y −273,606) หรือขึ้นเหนือไปตัวเมืองปทุมธานี (X 567,563  Y −251,346)
 
 ### 8.4 นำเข้าถนนและป้าย (ทดสอบทีละโซน)
 1. วาง Actor **DTGeoImporter** (Place Actors → ค้นหา "DTGeoImporter")
