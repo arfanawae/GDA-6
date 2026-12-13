@@ -405,6 +405,14 @@ def main():
     hud = blueprint("BP_HUD", f"{ROOT}/Core", native("DTHUD"))
     if hud and hud_widget:
         configure_blueprint(f"{ROOT}/Core/BP_HUD", {"hud_widget_class": generated_class(f"{ROOT}/UI/HUD/WBP_HUD")})
+    if hud_widget:
+        banner_font = find_thai_font()
+        if banner_font:
+            font_info = unreal.SlateFontInfo()
+            font_info.set_editor_property("font_object", banner_font)
+            font_info.set_editor_property("size", 40)
+            configure_blueprint(f"{ROOT}/UI/HUD/WBP_HUD", {"banner_font": font_info})
+            info(f"WBP_HUD province banner font = {banner_font.get_name()}")
     if world_map:
         font = find_thai_font()
         props = {}

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Fonts/SlateFontInfo.h"
 #include "Vehicle/DTVehicleEntryComponent.h"
 #include "World/Province/DTProvinceTypes.h"
 #include "DTHUDWidget.generated.h"
@@ -14,13 +15,32 @@ class UDTHealthComponent;
 /**
  * Base class for WBP_HUD. Binds to gameplay delegates once and forwards them as
  * BlueprintImplementableEvents, so the widget never polls with property bindings.
+ * Also draws a built-in "entered province" banner (no widget layout needed); turn it off with
+ * bShowProvinceBanner if WBP_HUD implements its own OnProvinceEntered.
  */
 UCLASS(Abstract)
 class DOWNTOWN_API UDTHUDWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") bool bShowProvinceBanner = true;
+
+	/** Needs a font with Thai glyphs (setup_downtown.py assigns the font from _Downtown/UI/Shared/Fonts). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") FSlateFontInfo BannerFont;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner", meta = (ClampMin = "0.5")) float BannerSeconds = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") FLinearColor BannerTextColor = FLinearColor(1.f, 0.85f, 0.35f, 1.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") FLinearColor BannerBackColor = FLinearColor(0.f, 0.f, 0.f, 0.55f);
+
+	/** Shows the banner for any text (also used for province changes). */
+	UFUNCTION(BlueprintCallable, Category = "HUD|Province Banner")
+	void ShowBanner(const FText& Title, const FText& Subtitle);
+
 protected:
+	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
@@ -56,4 +76,8 @@ private:
 	void BindToCharacter(ADTPlayerCharacter* Character);
 
 	TWeakObjectPtr<ADTPlayerCharacter> PlayerCharacter;
+
+	FText BannerTitle;
+	FText BannerSubtitle;
+	double BannerStartTime = -1000.0;
 };
