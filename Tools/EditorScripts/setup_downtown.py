@@ -60,7 +60,7 @@ def set_props(obj, label, props):
     ok = True
     for key, value in props.items():
         if value is None:
-            warn(f"{label}.{key}: value missing, left unset")
+            error(f"{label}.{key}: the asset it should point to is missing or failed to load - left unset")
             ok = False
             continue
         try:
@@ -152,10 +152,43 @@ def configure_blueprint(bp_path, props):
     if cls is None:
         return False
     cdo = unreal.get_default_object(cls)
-    ok = set_props(cdo, bp_path.split("/")[-1], props)
+    label = bp_path.split("/")[-1]
+    ok = set_props(cdo, label, props)
     EAL.save_asset(bp_path, only_if_is_dirty=False)
+    ok = verify_props(cdo, label, props) and ok
     if ok:
         _report["updated"].append(bp_path)
+    return ok
+
+
+def _ref_name(value):
+    """Comparable name for objects/classes (path), plain value otherwise."""
+    if value is None:
+        return "None"
+    for getter in ("get_path_name", "get_name"):
+        fn = getattr(value, getter, None)
+        if callable(fn):
+            try:
+                return str(fn())
+            except Exception:
+                pass
+    return str(value)
+
+
+def verify_props(obj, label, props):
+    """Reads every object/class reference back after saving; reports values that did not stick."""
+    ok = True
+    for key, wanted in props.items():
+        if wanted is None or isinstance(wanted, (bool, int, float, str)):
+            continue
+        try:
+            got = obj.get_editor_property(key)
+        except Exception as exc:
+            warn(f"{label}.{key}: cannot read back ({exc})")
+            continue
+        if _ref_name(got) != _ref_name(wanted):
+            error(f"{label}.{key} did not stick: wanted {_ref_name(wanted)}, got {_ref_name(got)} - set it by hand in Class Defaults")
+            ok = False
     return ok
 
 
