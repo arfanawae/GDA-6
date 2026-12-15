@@ -20,6 +20,16 @@ Read the `[DowntownSetup]` summary in the Output Log. Expected warnings on a fre
 (import one into `_Downtown/UI/Shared/Fonts`, re-run) and no mannequin (add the Third Person content pack, re-run).
 Still manual: weapons, vehicles, pedestrians, police (they need meshes), the HUD widget layout and `ABP_Player`.
 
+## 0c. Vehicles + AI traffic script
+1. Content Drawer > **+ Add > Add Feature or Content Pack > Blueprint > Vehicle** > Add to Project.
+2. **Tools > Execute Python Script...** > `Tools/EditorScripts/setup_vehicles.py`.
+
+Creates `BP_Vehicle_Sedan` (SportsCar mesh, wheels and tuned physics copied from the template; our input;
+right-hand-drive seat; AI controller `DTTrafficAIController`), `DA_Vehicle_Sedan`, `DA_PopulationConfig`
+(up to 12 AI cars on the imported lanes, assigned to `BP_GameMode`) and two parked cars in front of the
+PlayerStart of `L_Test_Bangkok`. Output Log: search `Vehicles`; every reference is read back and a value
+that did not stick is reported as an error.
+
 ## 1. Input (Content/_Downtown/Input)
 | Asset | Value type | Suggested keys |
 |---|---|---|
