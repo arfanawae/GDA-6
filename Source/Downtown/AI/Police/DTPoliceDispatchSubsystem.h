@@ -28,6 +28,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Police")
 	int32 GetActiveOfficerCount() const { return Officers.Num(); }
 
+	UFUNCTION(BlueprintPure, Category = "Police")
+	int32 GetActiveCruiserCount() const { return Cruisers.Num(); }
+
 protected:
 	UFUNCTION()
 	void HandleWantedLevelChanged(int32 NewLevel, int32 OldLevel);
@@ -41,5 +44,8 @@ protected:
 	TArray<TWeakObjectPtr<ADTVehicleBase>> Cruisers;
 
 	float DispatchTimer = 0.f;
+	bool bWarnedNoNavMesh = false;
+	bool bWarnedNoOfficerSpot = false;
+	bool bWarnedNoRoadSpot = false;
 	static constexpr float DispatchInterval = 3.f;
 };

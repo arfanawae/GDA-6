@@ -196,9 +196,9 @@ void UDTWantedSubsystem::DebugSetWantedLevel(int32 Level)
 void UDTWantedSubsystem::LogStatus() const
 {
 	const UDTPoliceDispatchSubsystem* Dispatch = GetWorld() ? GetWorld()->GetSubsystem<UDTPoliceDispatchSubsystem>() : nullptr;
-	UE_LOG(LogDowntown, Display, TEXT("[Wanted] level %d, heat %.0f, police see player: %s, evade %.0f%%, search radius %.0f m, officers %d"),
+	UE_LOG(LogDowntown, Display, TEXT("[Wanted] level %d, heat %.0f, police see player: %s, evade %.0f%%, search radius %.0f m, officers %d, police cars %d"),
 		WantedLevel, Heat, bPlayerSeen ? TEXT("yes") : TEXT("no"), GetEvadeProgress() * 100.f, GetSearchRadius() / 100.f,
-		Dispatch ? Dispatch->GetActiveOfficerCount() : 0);
+		Dispatch ? Dispatch->GetActiveOfficerCount() : 0, Dispatch ? Dispatch->GetActiveCruiserCount() : 0);
 	if (Config && (!Config->PoliceOfficerClass || !Config->PoliceVehicleClass))
 	{
 		UE_LOG(LogDowntown, Warning, TEXT("[Wanted] DA_WantedConfig has no %s - run setup_police.py"),
