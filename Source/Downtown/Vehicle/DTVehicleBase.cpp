@@ -11,6 +11,7 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "AIController.h"
+#include "Downtown.h"
 
 ADTVehicleBase::ADTVehicleBase()
 {
@@ -38,6 +39,9 @@ ADTVehicleBase::ADTVehicleBase()
 	DriverSeat->SeatType = EDTSeatType::Driver;
 
 	AutoPossessAI = EAutoPossessAI::Disabled;
+
+	// AWheeledVehiclePawn leaves physics off (Epic's template blueprints switch it on); Chaos vehicles only move when simulating.
+	GetMesh()->BodyInstance.bSimulatePhysics = true;
 }
 
 void ADTVehicleBase::BeginPlay()
@@ -51,6 +55,21 @@ void ADTVehicleBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
+
+	// Missing input assets are the usual reason a car "does nothing" - say which ones.
+	TArray<FString> Missing;
+	if (!ThrottleAction) { Missing.Add(TEXT("ThrottleAction")); }
+	if (!BrakeAction) { Missing.Add(TEXT("BrakeAction")); }
+	if (!SteerAction) { Missing.Add(TEXT("SteerAction")); }
+	if (!ExitAction) { Missing.Add(TEXT("ExitAction")); }
+	if (Missing.Num() > 0)
+	{
+		UE_LOG(LogDowntown, Warning, TEXT("%s: no %s set in Class Defaults - those controls will not work."), *GetClass()->GetName(), *FString::Join(Missing, TEXT(", ")));
+	}
+	if (!GetMesh()->IsSimulatingPhysics())
+	{
+		UE_LOG(LogDowntown, Warning, TEXT("%s: Mesh is not simulating physics - the car cannot move. Tick Mesh > Physics > Simulate Physics."), *GetClass()->GetName());
+	}
 	if (ThrottleAction)
 	{
 		Input->BindAction(ThrottleAction, ETriggerEvent::Triggered, this, &ADTVehicleBase::Throttle);

@@ -88,6 +88,8 @@ void UDTVehicleEntryComponent::SetCharacterInVehicleMode(bool bInVehicle)
 	ACharacter* Character = Cast<ACharacter>(GetOwner());
 	Character->GetCapsuleComponent()->SetCollisionEnabled(bInVehicle ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
 	Character->SetActorEnableCollision(!bInVehicle);
+	// No seated animation yet: hide the driver instead of showing them through the roof.
+	Character->SetActorHiddenInGame(bInVehicle);
 	if (bInVehicle)
 	{
 		Character->GetCharacterMovement()->DisableMovement();

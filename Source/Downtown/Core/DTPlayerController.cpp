@@ -34,11 +34,25 @@ void ADTPlayerController::ApplyMappingContexts(APawn* InPawn)
 	}
 	if (InPawn && InPawn->IsA<ADTVehicleBase>())
 	{
-		if (VehicleContext) Subsystem->AddMappingContext(VehicleContext, 0);
+		if (VehicleContext)
+		{
+			Subsystem->AddMappingContext(VehicleContext, 0);
+		}
+		else
+		{
+			UE_LOG(LogDowntown, Warning, TEXT("%s: VehicleContext is not set - no driving controls. Set it to IMC_Vehicle in Class Defaults."), *GetClass()->GetName());
+		}
 	}
 	else
 	{
-		if (OnFootContext) Subsystem->AddMappingContext(OnFootContext, 0);
+		if (OnFootContext)
+		{
+			Subsystem->AddMappingContext(OnFootContext, 0);
+		}
+		else
+		{
+			UE_LOG(LogDowntown, Warning, TEXT("%s: OnFootContext is not set - no walking controls. Set it to IMC_OnFoot in Class Defaults."), *GetClass()->GetName());
+		}
 	}
 }
 

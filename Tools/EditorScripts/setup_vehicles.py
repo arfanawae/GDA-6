@@ -149,6 +149,8 @@ def copy_from_template(template_cdo, cdo):
         dst_mesh = cdo.get_editor_property("mesh")
         dst_mesh.set_editor_property("skeletal_mesh_asset", src_mesh.get_editor_property("skeletal_mesh_asset"))
         dst_mesh.set_editor_property("anim_class", src_mesh.get_editor_property("anim_class"))
+        # collision profile + Simulate Physics (Chaos vehicles only move while simulating)
+        dst_mesh.set_editor_property("body_instance", src_mesh.get_editor_property("body_instance"))
         info(f"mesh = {ref_name(src_mesh.get_editor_property('skeletal_mesh_asset'))}")
     except Exception as exc:
         error(f"could not copy the car mesh ({exc}) - set Mesh > Skeletal Mesh Asset on BP_Vehicle_Sedan by hand")
@@ -250,6 +252,23 @@ def setup_traffic(vehicle_cls):
     info(f"AI traffic: up to {MAX_TRAFFIC} cars on the imported lanes (50-150 m around the player)")
 
 
+def fix_player_controller():
+    """Driving needs IMC_Vehicle on the controller; on some machines setup_downtown.py left it empty."""
+    path = f"{ROOT}/Core/BP_PlayerController"
+    cls = bp_class(path)
+    if cls is None:
+        error("BP_PlayerController not found - run setup_downtown.py first")
+        return
+    contexts = f"{ROOT}/Input/Contexts"
+    set_and_check(unreal.get_default_object(cls), "BP_PlayerController", {
+        "on_foot_context": load(f"{contexts}/IMC_OnFoot"),
+        "vehicle_context": load(f"{contexts}/IMC_Vehicle"),
+        "global_context": load(f"{contexts}/IMC_Global"),
+    })
+    EAL.save_asset(path, only_if_is_dirty=False)
+    info("BP_PlayerController input contexts checked (on foot / vehicle / global)")
+
+
 def place_parked_cars(vehicle_cls):
     if not EAL.does_asset_exist(LEVEL):
         warn(f"{LEVEL} not found - run setup_test_bangkok.py, then this script again, to get parked cars")
@@ -292,6 +311,7 @@ def main():
     if vehicle_cls is None:
         return
     setup_traffic(vehicle_cls)
+    fix_player_controller()
     place_parked_cars(vehicle_cls)
 
     info(f"===== done: {len(_errors)} errors, {len(_warnings)} warnings =====")

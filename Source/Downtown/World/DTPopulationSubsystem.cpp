@@ -34,6 +34,14 @@ void UDTPopulationSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 	for (TActorIterator<ADTSidewalkPath> It(&InWorld); It; ++It) SidewalkPaths.Add(*It);
 	for (TActorIterator<ADTTrafficLane> It(&InWorld); It; ++It)  TrafficLanes.Add(*It);
+
+	UE_LOG(LogDowntown, Display, TEXT("Population: %s - %d traffic lanes, %d sidewalk paths, %d vehicle class(es) (max %d), %d pedestrian class(es) (max %d)"),
+		*Config->GetName(), TrafficLanes.Num(), SidewalkPaths.Num(), Config->TrafficVehicleClasses.Num(), Config->MaxVehicles,
+		Config->PedestrianClasses.Num(), Config->MaxPedestrians);
+	if (TrafficLanes.Num() == 0 && Config->TrafficVehicleClasses.Num() > 0)
+	{
+		UE_LOG(LogDowntown, Warning, TEXT("Population: no ADTTrafficLane in this level - run DTGeoImporter (Import) to get AI traffic."));
+	}
 }
 
 bool UDTPopulationSubsystem::IsHiddenFromPlayer(const FVector& Location) const
