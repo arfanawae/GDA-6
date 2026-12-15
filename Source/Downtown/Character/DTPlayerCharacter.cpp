@@ -1,4 +1,6 @@
 #include "Character/DTPlayerCharacter.h"
+#include "Core/DTDefaultAssets.h"
+#include "InputAction.h"
 #include "Combat/DTWeaponComponent.h"
 #include "Interaction/DTInteractionComponent.h"
 #include "Vehicle/DTVehicleEntryComponent.h"
@@ -54,6 +56,16 @@ void ADTPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
+
+	DTDefaultAssets::Fill(MoveAction, DTDefaultAssets::Actions, TEXT("IA_Move"), this);
+	DTDefaultAssets::Fill(LookAction, DTDefaultAssets::Actions, TEXT("IA_Look"), this);
+	DTDefaultAssets::Fill(JumpAction, DTDefaultAssets::Actions, TEXT("IA_Jump"), this);
+	DTDefaultAssets::Fill(SprintAction, DTDefaultAssets::Actions, TEXT("IA_Sprint"), this);
+	DTDefaultAssets::Fill(AimAction, DTDefaultAssets::Actions, TEXT("IA_Aim"), this);
+	DTDefaultAssets::Fill(FireAction, DTDefaultAssets::Actions, TEXT("IA_Fire"), this);
+	DTDefaultAssets::Fill(ReloadAction, DTDefaultAssets::Actions, TEXT("IA_Reload"), this);
+	DTDefaultAssets::Fill(SwitchWeaponAction, DTDefaultAssets::Actions, TEXT("IA_SwitchWeapon"), this);
+	DTDefaultAssets::Fill(InteractAction, DTDefaultAssets::Actions, TEXT("IA_Interact"), this);
 	if (MoveAction)   Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ADTPlayerCharacter::Move);
 	if (LookAction)   Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ADTPlayerCharacter::Look);
 	if (JumpAction)

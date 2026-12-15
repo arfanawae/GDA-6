@@ -2,6 +2,8 @@
 #include "Character/DTPlayerCharacter.h"
 #include "Vehicle/DTVehicleBase.h"
 #include "Downtown.h"
+#include "Core/DTDefaultAssets.h"
+#include "InputAction.h"
 #include "UI/DTWorldMapWidget.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -26,6 +28,10 @@ void ADTPlayerController::ApplyMappingContexts(APawn* InPawn)
 	{
 		return;
 	}
+
+	DTDefaultAssets::Fill(OnFootContext, DTDefaultAssets::Contexts, TEXT("IMC_OnFoot"), this);
+	DTDefaultAssets::Fill(VehicleContext, DTDefaultAssets::Contexts, TEXT("IMC_Vehicle"), this);
+	DTDefaultAssets::Fill(GlobalContext, DTDefaultAssets::Contexts, TEXT("IMC_Global"), this);
 
 	Subsystem->ClearAllMappings();
 	UE_LOG(LogDowntown, Display, TEXT("[Input] %s possessed %s -> contexts: global=%s, %s=%s"), *GetName(), InPawn ? *InPawn->GetName() : TEXT("none"),
@@ -63,6 +69,7 @@ void ADTPlayerController::ApplyMappingContexts(APawn* InPawn)
 void ADTPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
+	DTDefaultAssets::Fill(MapAction, DTDefaultAssets::Actions, TEXT("IA_Map"), this);
 	if (UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent))
 	{
 		if (MapAction)

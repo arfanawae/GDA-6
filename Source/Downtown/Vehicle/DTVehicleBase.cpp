@@ -13,6 +13,7 @@
 #include "InputAction.h"
 #include "AIController.h"
 #include "Downtown.h"
+#include "Core/DTDefaultAssets.h"
 
 ADTVehicleBase::ADTVehicleBase()
 {
@@ -56,6 +57,13 @@ void ADTVehicleBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
+
+	DTDefaultAssets::Fill(ThrottleAction, DTDefaultAssets::Actions, TEXT("IA_Throttle"), this);
+	DTDefaultAssets::Fill(BrakeAction, DTDefaultAssets::Actions, TEXT("IA_Brake"), this);
+	DTDefaultAssets::Fill(SteerAction, DTDefaultAssets::Actions, TEXT("IA_Steer"), this);
+	DTDefaultAssets::Fill(HandbrakeAction, DTDefaultAssets::Actions, TEXT("IA_Handbrake"), this);
+	DTDefaultAssets::Fill(LookAction, DTDefaultAssets::Actions, TEXT("IA_VehicleLook"), this);
+	DTDefaultAssets::Fill(ExitAction, DTDefaultAssets::Actions, TEXT("IA_ExitVehicle"), this);
 
 	// Missing input assets are the usual reason a car "does nothing" - say which ones.
 	TArray<FString> Missing;
