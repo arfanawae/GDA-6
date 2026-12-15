@@ -5,6 +5,11 @@
 #include "Perception/AISense_Hearing.h"
 #include "GameFramework/DamageType.h"
 #include "Engine/World.h"
+#include "DrawDebugHelpers.h"
+#include "HAL/IConsoleManager.h"
+
+static TAutoConsoleVariable<int32> CVarDebugShots(
+	TEXT("dt.Weapon.DebugShots"), 1, TEXT("Draw a line for every shot until weapons have FX (1 = on)."));
 
 ADTWeaponBase::ADTWeaponBase()
 {
@@ -97,6 +102,16 @@ bool ADTWeaponBase::Fire(const FVector& ViewLocation, const FVector& ViewDirecti
 
 	// Let AI hear the shot.
 	UAISense_Hearing::ReportNoiseEvent(World, Muzzle, 1.f, GetOwner(), WeaponData->NoiseRange, TEXT("Gunshot"));
+
+	if (CVarDebugShots.GetValueOnGameThread() > 0)
+	{
+		const FVector End = bHit ? FVector(Hit.ImpactPoint) : AimPoint;
+		DrawDebugLine(World, Muzzle, End, bHit ? FColor::Red : FColor::Yellow, false, 0.25f, 0, 1.5f);
+		if (bHit)
+		{
+			DrawDebugPoint(World, End, 10.f, FColor::Red, false, 0.5f);
+		}
+	}
 
 	OnFired(Muzzle, bHit ? Hit.ImpactPoint : AimPoint, bHit, Hit);
 	return true;

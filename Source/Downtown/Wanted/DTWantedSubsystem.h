@@ -38,6 +38,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Wanted")
 	void ClearWantedLevel();
 
+	/** Testing: force a wanted level at the player's position (console: dt.Wanted.Set 2). */
+	UFUNCTION(BlueprintCallable, Category = "Wanted|Testing")
+	void DebugSetWantedLevel(int32 Level);
+
+	/** Testing: log level, heat, sighting and evasion state (console: dt.Wanted.Info). */
+	UFUNCTION(BlueprintCallable, Category = "Wanted|Testing")
+	void LogStatus() const;
+
 	UFUNCTION(BlueprintPure, Category = "Wanted")
 	int32 GetWantedLevel() const { return WantedLevel; }
 

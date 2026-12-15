@@ -33,6 +33,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") FLinearColor BannerTextColor = FLinearColor(1.f, 0.85f, 0.35f, 1.f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Province Banner") FLinearColor BannerBackColor = FLinearColor(0.f, 0.f, 0.f, 0.55f);
 
+	/** Built-in status display: wanted stars (top right), health bar (bottom left), ammo / speed (bottom right). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD|Status") bool bShowStatus = true;
+
 	/** Shows the banner for any text (also used for province changes). */
 	UFUNCTION(BlueprintCallable, Category = "HUD|Province Banner")
 	void ShowBanner(const FText& Title, const FText& Subtitle);
@@ -76,6 +79,15 @@ private:
 	void BindToCharacter(ADTPlayerCharacter* Character);
 
 	TWeakObjectPtr<ADTPlayerCharacter> PlayerCharacter;
+
+	void PaintStatus(const FGeometry& AllottedGeometry, FSlateWindowElementList& OutDrawElements, int32 Layer) const;
+
+	float HudHealthPercent = 1.f;
+	int32 HudAmmoMagazine = -1;   // -1 = no weapon
+	int32 HudAmmoReserve = 0;
+	int32 HudWantedStars = 0;
+	bool bHudWantedFlashing = false;
+	float HudSpeedKmh = -1.f;     // -1 = on foot
 
 	FText BannerTitle;
 	FText BannerSubtitle;

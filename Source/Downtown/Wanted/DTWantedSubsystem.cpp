@@ -9,6 +9,28 @@
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "HAL/IConsoleManager.h"
+#include "AI/Police/DTPoliceDispatchSubsystem.h"
+
+static FAutoConsoleCommandWithWorldAndArgs CmdWantedSet(
+	TEXT("dt.Wanted.Set"), TEXT("Force a wanted level 0-3 at the player's position: dt.Wanted.Set 2"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		if (UDTWantedSubsystem* Wanted = World ? World->GetSubsystem<UDTWantedSubsystem>() : nullptr)
+		{
+			Wanted->DebugSetWantedLevel(Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 1);
+		}
+	}));
+
+static FAutoConsoleCommandWithWorld CmdWantedInfo(
+	TEXT("dt.Wanted.Info"), TEXT("Log the wanted level, heat, sighting and evasion state."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (const UDTWantedSubsystem* Wanted = World ? World->GetSubsystem<UDTWantedSubsystem>() : nullptr)
+		{
+			Wanted->LogStatus();
+		}
+	}));
 
 bool UDTWantedSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -145,6 +167,43 @@ void UDTWantedSubsystem::SetWantedLevel(int32 NewLevel)
 		OnPlayerVisibilityChanged.Broadcast(true);
 	}
 	OnWantedLevelChanged.Broadcast(WantedLevel, Old);
+}
+
+void UDTWantedSubsystem::DebugSetWantedLevel(int32 Level)
+{
+	if (!Config)
+	{
+		UE_LOG(LogDowntown, Warning, TEXT("[Wanted] No WantedConfig - set it on BP_GameMode."));
+		return;
+	}
+	Level = FMath::Clamp(Level, 0, Config->GetMaxStars());
+	if (Level == 0)
+	{
+		ClearWantedLevel();
+	}
+	else
+	{
+		Heat = FMath::Max(Heat, Config->Levels[Level - 1].HeatThreshold);
+		if (const APawn* Player = GetPlayerPawn())
+		{
+			LastKnownLocation = Player->GetActorLocation();
+		}
+		SetWantedLevel(Level);
+	}
+	UE_LOG(LogDowntown, Display, TEXT("[Wanted] Debug: wanted level set to %d"), Level);
+}
+
+void UDTWantedSubsystem::LogStatus() const
+{
+	const UDTPoliceDispatchSubsystem* Dispatch = GetWorld() ? GetWorld()->GetSubsystem<UDTPoliceDispatchSubsystem>() : nullptr;
+	UE_LOG(LogDowntown, Display, TEXT("[Wanted] level %d, heat %.0f, police see player: %s, evade %.0f%%, search radius %.0f m, officers %d"),
+		WantedLevel, Heat, bPlayerSeen ? TEXT("yes") : TEXT("no"), GetEvadeProgress() * 100.f, GetSearchRadius() / 100.f,
+		Dispatch ? Dispatch->GetActiveOfficerCount() : 0);
+	if (Config && (!Config->PoliceOfficerClass || !Config->PoliceVehicleClass))
+	{
+		UE_LOG(LogDowntown, Warning, TEXT("[Wanted] DA_WantedConfig has no %s - run setup_police.py"),
+			!Config->PoliceOfficerClass ? TEXT("PoliceOfficerClass") : TEXT("PoliceVehicleClass"));
+	}
 }
 
 void UDTWantedSubsystem::ClearWantedLevel()

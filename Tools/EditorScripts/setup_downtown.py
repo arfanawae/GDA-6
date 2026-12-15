@@ -413,9 +413,13 @@ def try_mannequin(cdo):
         mesh_comp.set_editor_property("skeletal_mesh_asset", EAL.load_asset(mesh_path))
         mesh_comp.set_editor_property("relative_location", unreal.Vector(0.0, 0.0, -90.0))
         mesh_comp.set_editor_property("relative_rotation", unreal.Rotator(0.0, 0.0, -90.0))
-        anim_path = "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed"
-        if EAL.does_asset_exist(anim_path):
+        # UE 5.5 Third Person pack: Animations/ABP_Manny (older packs: Anims/Unarmed/ABP_Unarmed)
+        anim_path = next((p for p in ("/Game/Characters/Mannequins/Animations/ABP_Manny",
+                                      "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed") if EAL.does_asset_exist(p)), None)
+        if anim_path:
             mesh_comp.set_editor_property("anim_class", EAL.load_blueprint_class(anim_path))
+        else:
+            warn("mannequin animation blueprint not found - the character will T-pose")
         info(f"BP_PlayerCharacter mesh = {mesh_path} (check it in the blueprint viewport)")
     except Exception as exc:
         warn(f"could not assign the mannequin automatically ({exc}) - set it in BP_PlayerCharacter > Mesh")

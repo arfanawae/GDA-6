@@ -30,6 +30,15 @@ right-hand-drive seat; AI controller `DTTrafficAIController`), `DA_Vehicle_Sedan
 PlayerStart of `L_Test_Bangkok`. Output Log: search `Vehicles`; every reference is read back and a value
 that did not stick is reported as an error.
 
+## 0d. Police, weapons and wanted-level test script
+**Tools > Execute Python Script...** > `Tools/EditorScripts/setup_police.py` (after 0b, the test scene and 0c).
+Creates `DA_Weapon_Pistol`/`BP_Weapon_Pistol` (carried by the player and police in `hand_r`), `BP_PoliceOfficer`
+(Quinn), `BP_Vehicle_Police` (child of the sedan, police driving AI), fills `DA_WantedConfig`, fixes the player
+animation (`ABP_Manny`) and adds a 1 x 1 km NavMesh around the PlayerStart of `L_Test_Bangkok`.
+Test in Play: left mouse shoots (yellow/red debug lines, `dt.Weapon.DebugShots 0` hides them),
+`dt.Wanted.Set 2` calls the police, `dt.Wanted.Info` shows the state, `dt.Wanted.Set 0` clears it.
+The HUD draws wanted stars (top right, blinking while unseen), health (bottom left) and ammo / speed (bottom right).
+
 ## 1. Input (Content/_Downtown/Input)
 | Asset | Value type | Suggested keys |
 |---|---|---|
