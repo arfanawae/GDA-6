@@ -10,6 +10,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
+#include "InputAction.h"
 #include "AIController.h"
 #include "Downtown.h"
 
@@ -92,6 +93,12 @@ void ADTVehicleBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	}
 	if (LookAction) Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ADTVehicleBase::Look);
 	if (ExitAction) Input->BindAction(ExitAction, ETriggerEvent::Started, this, &ADTVehicleBase::RequestExit);
+
+	bLoggedFirstInput = false;
+	UE_LOG(LogDowntown, Display, TEXT("[Vehicle] %s input bound: throttle=%s brake=%s steer=%s handbrake=%s look=%s exit=%s"), *GetName(),
+		ThrottleAction ? *ThrottleAction->GetName() : TEXT("-"), BrakeAction ? *BrakeAction->GetName() : TEXT("-"),
+		SteerAction ? *SteerAction->GetName() : TEXT("-"), HandbrakeAction ? *HandbrakeAction->GetName() : TEXT("-"),
+		LookAction ? *LookAction->GetName() : TEXT("-"), ExitAction ? *ExitAction->GetName() : TEXT("-"));
 }
 
 void ADTVehicleBase::Tick(float DeltaSeconds)
@@ -111,7 +118,16 @@ void ADTVehicleBase::Tick(float DeltaSeconds)
 	}
 }
 
-void ADTVehicleBase::Throttle(const FInputActionValue& Value)  { GetVehicleMovementComponent()->SetThrottleInput(Value.Get<float>()); }
+void ADTVehicleBase::LogFirstInput(const TCHAR* What)
+{
+	if (!bLoggedFirstInput)
+	{
+		bLoggedFirstInput = true;
+		UE_LOG(LogDowntown, Display, TEXT("[Vehicle] %s: first input received (%s) - controls reach the car."), *GetName(), What);
+	}
+}
+
+void ADTVehicleBase::Throttle(const FInputActionValue& Value)  { LogFirstInput(TEXT("throttle")); GetVehicleMovementComponent()->SetThrottleInput(Value.Get<float>()); }
 void ADTVehicleBase::Brake(const FInputActionValue& Value)     { GetVehicleMovementComponent()->SetBrakeInput(Value.Get<float>()); }
 void ADTVehicleBase::Steer(const FInputActionValue& Value)     { GetVehicleMovementComponent()->SetSteeringInput(Value.Get<float>()); }
 void ADTVehicleBase::HandbrakeStart()                          { GetVehicleMovementComponent()->SetHandbrakeInput(true); }
@@ -120,6 +136,7 @@ void ADTVehicleBase::HandbrakeStop()                           { GetVehicleMovem
 void ADTVehicleBase::Look(const FInputActionValue& Value)
 {
 	const FVector2D Axis = Value.Get<FVector2D>();
+	LogFirstInput(TEXT("look"));
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
 	TimeSinceLookInput = 0.f;
@@ -127,6 +144,7 @@ void ADTVehicleBase::Look(const FInputActionValue& Value)
 
 void ADTVehicleBase::RequestExit()
 {
+	LogFirstInput(TEXT("exit"));
 	ADTCharacterBase* Driver = DriverSeat->GetOccupant();
 	if (UDTVehicleEntryComponent* Entry = Driver ? Driver->FindComponentByClass<UDTVehicleEntryComponent>() : nullptr)
 	{

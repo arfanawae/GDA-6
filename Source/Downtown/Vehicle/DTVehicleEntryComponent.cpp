@@ -1,4 +1,5 @@
 #include "Vehicle/DTVehicleEntryComponent.h"
+#include "Downtown.h"
 #include "Vehicle/DTVehicleBase.h"
 #include "Vehicle/DTVehicleSeatComponent.h"
 #include "Vehicle/DTVehicleData.h"
@@ -116,6 +117,13 @@ void UDTVehicleEntryComponent::FinishEnter()
 	{
 		const FRotator ControlRotation = PC->GetControlRotation();
 		PC->Possess(CurrentVehicle);
+		UE_LOG(LogDowntown, Display, TEXT("[Vehicle] %s entered %s: controller %s now possesses %s"),
+			*Character->GetName(), *CurrentVehicle->GetName(), *PC->GetName(), PC->GetPawn() ? *PC->GetPawn()->GetName() : TEXT("NOTHING"));
+		if (PC->GetPawn() != CurrentVehicle)
+		{
+			UE_LOG(LogDowntown, Error, TEXT("[Vehicle] Possess failed - the vehicle is not controlled by the player (vehicle controller: %s)."),
+				CurrentVehicle->GetController() ? *CurrentVehicle->GetController()->GetName() : TEXT("none"));
+		}
 		PC->SetControlRotation(ControlRotation);
 		// Possess() snaps the view; restore and blend for a seamless transition.
 		PC->SetViewTarget(Character);

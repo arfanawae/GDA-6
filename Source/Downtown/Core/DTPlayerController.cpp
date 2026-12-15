@@ -28,6 +28,10 @@ void ADTPlayerController::ApplyMappingContexts(APawn* InPawn)
 	}
 
 	Subsystem->ClearAllMappings();
+	UE_LOG(LogDowntown, Display, TEXT("[Input] %s possessed %s -> contexts: global=%s, %s=%s"), *GetName(), InPawn ? *InPawn->GetName() : TEXT("none"),
+		GlobalContext ? *GlobalContext->GetName() : TEXT("-"),
+		(InPawn && InPawn->IsA<ADTVehicleBase>()) ? TEXT("vehicle") : TEXT("on-foot"),
+		(InPawn && InPawn->IsA<ADTVehicleBase>()) ? (VehicleContext ? *VehicleContext->GetName() : TEXT("MISSING")) : (OnFootContext ? *OnFootContext->GetName() : TEXT("MISSING")));
 	if (GlobalContext)
 	{
 		Subsystem->AddMappingContext(GlobalContext, 1);

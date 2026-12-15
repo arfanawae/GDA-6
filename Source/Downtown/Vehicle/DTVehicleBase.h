@@ -119,5 +119,8 @@ protected:
 	bool bHasAIDriver = false;
 
 private:
+	void LogFirstInput(const TCHAR* What);
+
 	float TimeSinceLookInput = 0.f;
+	bool bLoggedFirstInput = false;
 };
